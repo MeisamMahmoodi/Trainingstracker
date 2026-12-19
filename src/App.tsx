@@ -1,20 +1,22 @@
 import "./App.css";
 import { trainingsZeiten } from "./trainingsZeiten.js";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useLocalStorage } from "./useLocalStorage.js";
+import type { Training } from "./trainingsZeiten.js";
 
 function App() {
   const [trainings, setTrainings] = useLocalStorage("trainings", trainingsZeiten);
   const [tag, setTag] = useState("Montag");
   const [uhrzeit, setUhrzeit] = useState("00:00");
-  const [bearbeitenId, setBearbeitenId] = useState(null);
+  const [bearbeitenId, setBearbeitenId] = useState<number | null>(null);
+  const uhrzeitRef = useRef<HTMLInputElement>(null)
 
   //Lösch funktion
-  const handleDelete = (indexToDelete) => {
-    setTrainings(trainings.filter((b) => b.id !== indexToDelete));
+  const handleDelete = (indexToDelete: number) => {
+    setTrainings(trainings.filter((b: Training) => b.id !== indexToDelete));
   };
 
-  const handleEdit = (b) => {
+  const handleEdit = (b: Training) => {
     setBearbeitenId(b.id);
     setTag(b.tag);
     setUhrzeit(b.uhrzeit);
@@ -24,12 +26,13 @@ function App() {
   const handleAdd = () => {
     const neuerEintrag = { id: Date.now(), tag: tag, uhrzeit: uhrzeit };
     setTrainings([...trainings, neuerEintrag]);
+    uhrzeitRef.current?.focus() // springt wieder in den input
   };
 
 
   const handleSave = () => {
     setBearbeitenId(null)
-   setTrainings( trainings.map((b) => (
+   setTrainings( trainings.map((b: Training) => (
       b.id === bearbeitenId ? {id: b.id, tag: tag, uhrzeit: uhrzeit} : b
     )))
   }
@@ -42,6 +45,7 @@ function App() {
         type="time"
         value={uhrzeit}
         onChange={(e) => setUhrzeit(e.target.value)}
+        ref={uhrzeitRef}
       ></input>
 
       <select value={tag} onChange={(e) => setTag(e.target.value)}>
@@ -56,7 +60,7 @@ function App() {
 
       {/* löschen */}
       <ul>
-        {trainings.map((b) => (
+        {trainings.map((b: Training) => (
           <li key={b.id}>
             {b.tag} - {b.uhrzeit}{" "}
             <button onClick={() => handleDelete(b.id)}>Löschen</button>

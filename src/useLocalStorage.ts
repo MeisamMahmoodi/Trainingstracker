@@ -2,11 +2,12 @@
 // - useState:  speichert einen Wert und rendert neu, wenn er sich ändert
 // - useEffect: führt Code aus, NACHDEM React gerendert hat
 import { useState, useEffect } from "react";
+import type {Training} from './trainingsZeiten.ts'
 
 // Unser eigener Hook. Er bekommt zwei Dinge von App:
 // - key:       der Name, unter dem gespeichert wird   → hier "trainings"
 // - startwert: der Wert, wenn noch nichts gespeichert ist → hier trainingsZeiten
-export function useLocalStorage(key, startwert) {
+export function useLocalStorage(key: string, startwert: Training[]) {
 
   // ===== SCHRITT 1: LADEN (passiert nur EINMAL, beim allerersten Öffnen der Seite) =====
   // Wir geben useState eine Funktion: () => { ... }
