@@ -40,7 +40,6 @@ function App() {
   return (
     <div>
       <h1>Trainingstracker</h1>
-      <p>Bearbeite gerade: {bearbeitenId}</p>
       <input
         type="time"
         value={uhrzeit}
