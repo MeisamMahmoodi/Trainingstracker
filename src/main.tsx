@@ -2,9 +2,16 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { BrowserRouter } from "react-router";
+import {EinstellungenProvider} from "./EinstellungenContext.tsx";
+
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+    <EinstellungenProvider>
+      <App />
+    </EinstellungenProvider>
+    </BrowserRouter>
   </StrictMode>,
 )
