@@ -13,7 +13,7 @@ function App() {
   const [bearbeitenId, setBearbeitenId] = useState<number | null>(null);
   const uhrzeitRef = useRef<HTMLInputElement>(null);
 
-  //Lösch funktion
+  //Eintrag löschen
   const handleDelete = (indexToDelete: number) => {
     setTrainings(trainings.filter((b: Training) => b.id !== indexToDelete));
   };
@@ -24,7 +24,7 @@ function App() {
     setUhrzeit(b.uhrzeit);
   };
 
-  //Hinzufügen funktion
+  //Eintrag hinzufügen
   const handleAdd = () => {
     const neuerEintrag = { id: Date.now(), tag: tag, uhrzeit: uhrzeit };
     setTrainings([...trainings, neuerEintrag]);
@@ -40,15 +40,23 @@ function App() {
     );
   };
 
+  //Nächstes Training anzeigen
+  function nextTraining() {
+    const wochentage = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+    const now = new Date();
+    const currentDay = now.getDay();
+    return wochentage[currentDay]
+  }
+
   return (
-    <div>
+    <div className="max-w-md mx-auto">
       <Link to="/Einstellungen">Einstellungen</Link>
       <Routes>
         <Route
           path="/"
           element={
             <>
-              <h1>Trainingstracker</h1>
+              <h1 className="text-center mt-5 mb-15 text-3xl font-bold">Trainingstracker</h1>
               <input
                 type="time"
                 value={uhrzeit}
@@ -71,13 +79,16 @@ function App() {
               {/* löschen */}
               <ul>
                 {trainings.map((b: Training) => (
-                  <li key={b.id}>
-                    {b.tag} - {b.uhrzeit}{" "}
+                  <li key={b.id} className="flex items-center justify-between border-b border-gray-200 py-2">
+                    <span>{b.tag} - {b.uhrzeit}{" "}</span>
+                    <div className="flex gap-3">
                     <button onClick={() => handleDelete(b.id)}>Löschen</button>
                     <button onClick={() => handleEdit(b)}>Bearbeiten</button>
+                    </div>
                   </li>
                 ))}
               </ul>
+              <h2 className="mt-6 font-semibold">Nächstes Training {nextTraining()}</h2>
             </>
           }
         />
