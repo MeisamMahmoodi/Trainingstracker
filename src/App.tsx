@@ -1,10 +1,11 @@
 import "./App.css";
 import { trainingsZeiten } from "./trainingsZeiten.js";
-import { useState, useRef } from "react";
+import { useState, useRef, useContext } from "react";
 import { useLocalStorage } from "./useLocalStorage.js";
 import type { Training } from "./trainingsZeiten.js";
 import { Routes, Route, Link, useLocation } from "react-router";
 import Einstellungen from "./Einstellungen.tsx";
+import { EinstellungenContext } from "./EinstellungenContext.tsx";
 
 function App() {
   const [trainings, setTrainings] = useLocalStorage("trainings", trainingsZeiten);
@@ -14,6 +15,17 @@ function App() {
   const uhrzeitRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
   const istEinstellungen = location.pathname === "/Einstellungen"
+  const [abfahrt, setAbfahrt] = useState<string>("")
+  const werte = useContext(EinstellungenContext)
+  const [laden, setLaden] = useState(false);
+
+  async function routeLaden() {
+    setLaden(true)
+    const antwort = await fetch("https://api.transitous.org/api/v1/plan?fromPlace=48.15085073424594,11.521748183345945&toPlace=48.10475384254817,11.537524675602832");
+    const daten = await antwort.json();
+    setAbfahrt(daten.itineraries[0].startTime)
+    setLaden(false)
+  }
 
   //Eintrag löschen
   const handleDelete = (idToDelete: number) => {
@@ -49,6 +61,12 @@ function App() {
     const currentDay = now.getDay();
     return wochentage[currentDay]
   }
+
+  if (werte === null) {
+    return null;
+  }
+
+  const losIn = Math.round((new Date(abfahrt).getTime() - Date.now()) / 60000) - werte.puffer
 
   return (
     <div className="min-h-screen bg-[#212327] text-white">
@@ -99,6 +117,9 @@ function App() {
                   ))}
                 </ul>
                 <h2 className="mt-6 text-3xl font-bold">Nächstes Training: {nextTraining()}</h2>
+                <button className="bg-blue-500 px-3 py-1 rounded-md hover:bg-blue-600 mt-4" onClick={routeLaden}>{laden ? "lädt..." : "Route laden"}</button>
+                {abfahrt !== "" && <p className="mt-4">Abfahrt: {new Date(abfahrt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</p>}
+                {abfahrt !== "" && (losIn >= 0 ? <p>Los in {losIn} Min</p> : <p>Fahrt verpasst</p>)}
               </>
             }
           />
