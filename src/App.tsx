@@ -20,11 +20,31 @@ function App() {
   const [laden, setLaden] = useState(false);
 
   async function routeLaden() {
-    setLaden(true)
-    const antwort = await fetch("https://api.transitous.org/api/v1/plan?fromPlace=48.15085073424594,11.521748183345945&toPlace=48.10475384254817,11.537524675602832");
+    if (werte === null) return;
+    setLaden(true);
+
+    // Koordinaten der Startadresse holen
+    const startAntwort = await fetch(`https://api.transitous.org/api/v1/geocode?text=${werte.start}`);
+    const startDaten = await startAntwort.json();
+
+    // Koordinaten vom Gym holen
+    const gymAntwort = await fetch(`https://api.transitous.org/api/v1/geocode?text=${werte.gym}`);
+    const gymDaten = await gymAntwort.json();
+
+    // Nichts gefunden (z. B. Feld leer): aufhören
+    if (startDaten.length === 0 || gymDaten.length === 0) {
+      setLaden(false);
+      return;
+    }
+
+    // Route von Start zum Gym holen
+    const start = `${startDaten[0].lat},${startDaten[0].lon}`;
+    const gym = `${gymDaten[0].lat},${gymDaten[0].lon}`;
+    const antwort = await fetch(`https://api.transitous.org/api/v1/plan?fromPlace=${start}&toPlace=${gym}`);
     const daten = await antwort.json();
-    setAbfahrt(daten.itineraries[0].startTime)
-    setLaden(false)
+
+    setAbfahrt(daten.itineraries[0].startTime);
+    setLaden(false);
   }
 
   //Eintrag löschen

@@ -1,5 +1,6 @@
-import { createContext, useState, } from "react";
-import type { ReactNode } from "react"
+import { createContext } from "react";
+import type { ReactNode } from "react";
+import { useLocalStorage } from "./useLocalStorage.ts";
 
 export type EinstellungenWerte = {
   start: string;
@@ -10,16 +11,15 @@ export type EinstellungenWerte = {
   setPuffer: (wert: number) => void;
 };
 
-export const EinstellungenContext = createContext<EinstellungenWerte | null>(null)
+export const EinstellungenContext = createContext<EinstellungenWerte | null>(null);
 
-export function EinstellungenProvider({ children }: {children: ReactNode}) {
+export function EinstellungenProvider({ children }: { children: ReactNode }) {
+  const [start, setStart] = useLocalStorage("start", "");
+  const [gym, setGym] = useLocalStorage("gym", "");
+  const [puffer, setPuffer] = useLocalStorage("puffer", 0);
 
-  const [start, setStart] = useState<string>("")
-  const [gym, setGym] = useState<string>("")
-  const [puffer, setPuffer] = useState<number>(0)
-  
   return (
-    <EinstellungenContext.Provider value={{start: start, gym: gym, puffer: puffer, setStart: setStart, setGym: setGym, setPuffer: setPuffer}}>
+    <EinstellungenContext.Provider value={{ start: start, gym: gym, puffer: puffer, setStart: setStart, setGym: setGym, setPuffer: setPuffer }}>
       {children}
     </EinstellungenContext.Provider>
   );
