@@ -14,8 +14,8 @@ function App() {
   const uhrzeitRef = useRef<HTMLInputElement>(null);
 
   //Eintrag löschen
-  const handleDelete = (indexToDelete: number) => {
-    setTrainings(trainings.filter((b: Training) => b.id !== indexToDelete));
+  const handleDelete = (idToDelete: number) => {
+    setTrainings(trainings.filter((b: Training) => b.id !== idToDelete));
   };
 
   const handleEdit = (b: Training) => {
